@@ -1,7 +1,13 @@
 spring:
   application:
     name: auth-module
+  kafka:
+    bootstrap-servers: localhost:9092
 server:
   port: 8080
 
 
+kafka:
+  topic:
+    register: register-topic
+    result: result-topic

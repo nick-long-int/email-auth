@@ -1,5 +1,34 @@
 spring:
   application:
     name: mail-sender
+  mail:
+    host: smtp.yandex.ru
+    port: 465
+    username: ${YANDEX_EMAIL}
+    password: ${YANDEX_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            trust: smtp.yandex.ru
+            enable: true
+    protocol: smtps
+    default-encoding: UTF-8
+  kafka:
+    consumer:
+      bootstrap-servers: localhost:9092
 server:
   port: 8081
+
+
+kafka:
+  group-id: register-consumer
+  topic:
+    register: register-topic
+    result: result-topic
+
+mail:
+  subject: "Код подтверждения"
+  text: "Используйте данный код для подтверждения регистрации:"
+
