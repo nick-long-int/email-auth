@@ -8,8 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.gnidenko.authmodule.dto.RegisterDto;
 import ru.gnidenko.authmodule.dto.ResponseDto;
 import ru.gnidenko.authmodule.dto.VerifyDto;
+import ru.gnidenko.authmodule.exception.EmailAlreadyExistsException;
 import ru.gnidenko.authmodule.exception.VerificationException;
-import ru.gnidenko.authmodule.exception.EmailNotRegistered;
 import ru.gnidenko.authmodule.model.RegistrationEntity;
 import ru.gnidenko.authmodule.repo.RegistrationRepository;
 import ru.gnidenko.authmodule.util.CodeGenerator;
@@ -41,14 +41,12 @@ public class AuthService {
             kafkaTemplate.send(registerTopic, registerDto.email(), code);
             return;
         }
-        //сделать свое исключение
-        throw new VerificationException("Email already registered");
+        throw new EmailAlreadyExistsException("Email already registered");
     }
 
     @Transactional
     public ResponseDto verify(VerifyDto verifyDto) {
         if (!repo.existsByEmail(verifyDto.email())) {
-            //добавить свою ошибку
             throw new VerificationException("Email not registered");
         }
         RegistrationEntity entity = repo.findByEmail(verifyDto.email());
@@ -56,7 +54,6 @@ public class AuthService {
             throw new VerificationException("Email already verified");
         }
         if (!entity.getCode().equals(verifyDto.code())) {
-            //Свои ошибки
             throw new VerificationException("Code does not match");
         }
         if (Instant.now().isAfter(entity.getCodeExpiresAt())) {

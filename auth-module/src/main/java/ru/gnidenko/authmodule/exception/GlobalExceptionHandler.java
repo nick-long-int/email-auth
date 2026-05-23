@@ -15,9 +15,9 @@ public class GlobalExceptionHandler {
         return e.getMessage();
     }
 
-    @ExceptionHandler(EmailNotRegistered.class)
+    @ExceptionHandler(EmailAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String handleEmailNotRegistered(EmailNotRegistered e) {
+    public String handleEmailNotRegistered(EmailAlreadyExistsException e) {
         return e.getMessage();
     }
 
