@@ -26,7 +26,6 @@ kafka:
   group-id: register-consumer
   topic:
     register: register-topic
-    result: result-topic
 
 mail:
   subject: "Код подтверждения"
