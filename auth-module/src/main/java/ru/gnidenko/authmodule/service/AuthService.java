@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.gnidenko.authmodule.dto.RegisterDto;
 import ru.gnidenko.authmodule.dto.ResponseDto;
 import ru.gnidenko.authmodule.dto.VerifyDto;
+import ru.gnidenko.authmodule.exception.VerificationException;
+import ru.gnidenko.authmodule.exception.EmailNotRegistered;
 import ru.gnidenko.authmodule.model.RegistrationEntity;
 import ru.gnidenko.authmodule.repo.RegistrationRepository;
 import ru.gnidenko.authmodule.util.CodeGenerator;
@@ -40,25 +42,25 @@ public class AuthService {
             return;
         }
         //сделать свое исключение
-        throw new RuntimeException("Email already registered");
+        throw new VerificationException("Email already registered");
     }
 
     @Transactional
     public ResponseDto verify(VerifyDto verifyDto) {
         if (!repo.existsByEmail(verifyDto.email())) {
             //добавить свою ошибку
-            throw new RuntimeException("Email not registered");
+            throw new VerificationException("Email not registered");
         }
         RegistrationEntity entity = repo.findByEmail(verifyDto.email());
         if (entity.isVerified()) {
-            throw new RuntimeException("Email already verified");
+            throw new VerificationException("Email already verified");
         }
         if (!entity.getCode().equals(verifyDto.code())) {
             //Свои ошибки
-            throw new RuntimeException("Code does not match");
+            throw new VerificationException("Code does not match");
         }
         if (Instant.now().isAfter(entity.getCodeExpiresAt())) {
-            throw new RuntimeException("Code expired");
+            throw new VerificationException("Code expired");
         }
         entity.setVerified(true);
         ResponseDto dto = new ResponseDto(

@@ -15,6 +15,24 @@ public class GlobalExceptionHandler {
         return e.getMessage();
     }
 
+    @ExceptionHandler(EmailNotRegistered.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleEmailNotRegistered(EmailNotRegistered e) {
+        return e.getMessage();
+    }
+
+    @ExceptionHandler(VerificationException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public String handleVerificationException(VerificationException e) {
+        return e.getMessage();
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public String handleRuntimeException(RuntimeException e) {
+        return e.getMessage();
+    }
+
     //todo общие обработки ошибки сервера
 
 }
