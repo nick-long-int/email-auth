@@ -2,35 +2,68 @@ package ru.gnidenko.authmodule.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.security.authentication.LockedException;
 import org.springframework.stereotype.Service;
-import ru.gnidenko.authmodule.dto.KafkaMessageDto;
+import org.springframework.transaction.annotation.Transactional;
 import ru.gnidenko.authmodule.dto.RegisterDto;
+import ru.gnidenko.authmodule.dto.ResponseDto;
+import ru.gnidenko.authmodule.dto.VerifyDto;
+import ru.gnidenko.authmodule.model.RegistrationEntity;
+import ru.gnidenko.authmodule.repo.RegistrationRepository;
+import ru.gnidenko.authmodule.util.CodeGenerator;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
     private final KafkaTemplate<String, String> kafkaTemplate;
+    private final RegistrationRepository repo;
+    private final CodeGenerator generator;
+    private final JwtService jwtService;
     @Value("${kafka.topic.register}")
     private String registerTopic;
 
-    public void register(RegisterDto registerDto){
-        kafkaTemplate.send(registerTopic, registerDto.email());
+    @Transactional
+    public void register(RegisterDto registerDto) {
+        if (!repo.existsByEmail(registerDto.email())) {
+            String code = generator.generate();
+            RegistrationEntity entity = new RegistrationEntity();
+            entity.setEmail(registerDto.email());
+            entity.setVerified(false);
+            entity.setCodeExpiresAt(Instant.now().plus(30, ChronoUnit.MINUTES));
+            entity.setCode(code);
+            repo.save(entity);
+            kafkaTemplate.send(registerTopic, registerDto.email(), code);
+            return;
+        }
+        //сделать свое исключение
+        throw new RuntimeException("Email already registered");
     }
 
-//    @KafkaListener(
-//        topics = "${kafka.topic.token}"
-//    )
-//    private String consumeToken(KafkaMessageDto kafkaMessageDto) {
-//        if (kafkaMessageDto.result()) {
-//            //todo логика генерации токена
-//            System.out.println("success");
-//        }
-//        throw new LockedException("Incorrect code! Please try again.");
-//
-//    }
-
+    @Transactional
+    public ResponseDto verify(VerifyDto verifyDto) {
+        if (!repo.existsByEmail(verifyDto.email())) {
+            //добавить свою ошибку
+            throw new RuntimeException("Email not registered");
+        }
+        RegistrationEntity entity = repo.findByEmail(verifyDto.email());
+        if (entity.isVerified()) {
+            throw new RuntimeException("Email already verified");
+        }
+        if (!entity.getCode().equals(verifyDto.code())) {
+            //Свои ошибки
+            throw new RuntimeException("Code does not match");
+        }
+        if (Instant.now().isAfter(entity.getCodeExpiresAt())) {
+            throw new RuntimeException("Code expired");
+        }
+        entity.setVerified(true);
+        ResponseDto dto = new ResponseDto(
+            jwtService.generateToken(verifyDto.email())
+        );
+        return dto;
+    }
 }

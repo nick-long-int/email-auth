@@ -8,8 +8,6 @@ import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
-import org.springframework.kafka.support.serializer.JsonSerializer;
-import ru.gnidenko.authmodule.dto.RegisterDto;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -37,25 +35,4 @@ public class KafkaConfig {
     public KafkaTemplate<String, String> kafkaTemplate() {
         return new KafkaTemplate<>(producerFactory());
     }
-
-//    @Bean
-//    public Map<String, Object> kafkaConsumerProperties() {
-//        Map<String, Object> props = new HashMap<>();
-//        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-//        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringSerializer.class);
-//        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringSerializer.class);
-//        return props;
-//    }
-//
-//    @Bean
-//    public ConsumerFactory<String, Boolean> consumerFactory() {
-//        return new DefaultKafkaConsumerFactory<>(kafkaConsumerProperties());
-//    }
-//
-//    @Bean
-//    public KafkaListenerContainerFactory kafkaListenerContainerFactory() {
-//        ConcurrentKafkaListenerContainerFactory<String, Boolean> factory = new ConcurrentKafkaListenerContainerFactory<>();
-//        factory.setConsumerFactory(consumerFactory());
-//        return factory;
-//    }
 }
