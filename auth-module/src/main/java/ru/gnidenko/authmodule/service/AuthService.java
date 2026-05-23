@@ -1,8 +1,9 @@
 package ru.gnidenko.authmodule.service;
 
 import lombok.RequiredArgsConstructor;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.gnidenko.authmodule.dto.RegisterDto;
@@ -21,7 +22,7 @@ import java.time.temporal.ChronoUnit;
 @RequiredArgsConstructor
 public class AuthService {
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final KafkaProducer<String, String> kafkaProducer;
     private final RegistrationRepository repo;
     private final CodeGenerator generator;
     private final JwtService jwtService;
@@ -38,7 +39,8 @@ public class AuthService {
             entity.setCodeExpiresAt(Instant.now().plus(30, ChronoUnit.MINUTES));
             entity.setCode(code);
             repo.save(entity);
-            kafkaTemplate.send(registerTopic, registerDto.email(), code);
+            ProducerRecord<String, String> record = new ProducerRecord<>(registerTopic, registerDto.email(), code);
+            kafkaProducer.send(record);
             return;
         }
         throw new EmailAlreadyExistsException("Email already registered");
