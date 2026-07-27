@@ -6,6 +6,7 @@ RUN mvn clean package -DskipTests
 
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-COPY target/*.jar auth.jar
+ARG JAR_FILE=/app/target/*.jar
+COPY --from=build ${JAR_FILE} auth.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "auth.jar"]
